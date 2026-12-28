@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<!-- An invisible Streamlit component that keeps progress in the visitor's own browser.
+     It sends back what was saved, then stores whatever the app passes as `save`. -->
+<script>
+const KEY = 'blackjack-trainer-streamlit-1';
+const send = (type, data) => parent.postMessage({ isStreamlitMessage: true, type, ...data }, '*');
+let told = false;
+addEventListener('message', e => {
+  if (e.source !== parent || !e.data || e.data.type !== 'streamlit:render') return;
+  const save = e.data.args.save;
+  try { if (save) localStorage.setItem(KEY, save); } catch (err) { /* storage is off */ }
+  if (!told) {
+    told = true;
+    let old = '';
+    try { old = localStorage.getItem(KEY) || ''; } catch (err) { /* storage is off */ }
+    send('streamlit:setComponentValue', { value: old || '{}', dataType: 'json' });
+  }
+});
+send('streamlit:componentReady', { apiVersion: 1 });
+send('streamlit:setFrameHeight', { height: 0 });
+</script>
